@@ -115,4 +115,168 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         return $this->image_url('logo', 'theme_obin');
     }
+
+    /**
+     * Ajoute à <body> les classes du panneau « Confort de lecture » choisies
+     * par l'utilisateur (obin-c-size125, obin-c-luciole...). Utilisé par
+     * toutes les mises en page de Boost et par celle de la page d'accueil.
+     *
+     * @param string|array $additionalclasses
+     * @return string
+     */
+    public function body_attributes($additionalclasses = []) {
+        if (!is_array($additionalclasses)) {
+            $additionalclasses = explode(' ', (string)$additionalclasses);
+        }
+        foreach (theme_obin_get_user_comfort() as $token) {
+            $additionalclasses[] = 'obin-c-' . $token;
+        }
+        return parent::body_attributes($additionalclasses);
+    }
+
+    /**
+     * Contenu principal de la page, précédé du bouton « Reprendre » sur le
+     * tableau de bord, la page « Mes cours » et l'accueil (utilisateur
+     * connecté).
+     *
+     * @return string
+     */
+    public function main_content() {
+        return $this->obin_resume() . parent::main_content();
+    }
+
+    /**
+     * Icônes de la barre de navigation (notifications, messages...),
+     * précédées du bouton « Confort de lecture ».
+     *
+     * @return string
+     */
+    public function navbar_plugin_output() {
+        return $this->obin_comfort_panel() . parent::navbar_plugin_output();
+    }
+
+    /**
+     * Bouton « Reprendre là où vous vous êtes arrêté » : mène directement à
+     * la dernière activité consultée (ou, à défaut, au dernier cours).
+     * N'empêche jamais l'affichage de la page en cas d'erreur.
+     *
+     * @return string
+     */
+    public function obin_resume() {
+        if (!isloggedin() || isguestuser() || !theme_obin_setting_enabled('resumebutton', true)) {
+            return '';
+        }
+        if (!in_array($this->page->pagelayout, ['mydashboard', 'mycourses', 'frontpage'])) {
+            return '';
+        }
+        try {
+            $target = $this->obin_get_resume_target();
+        } catch (\Throwable $e) {
+            debugging('theme_obin: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return '';
+        }
+        if (empty($target)) {
+            return '';
+        }
+        return $this->render_from_template('theme_obin/resume', $target);
+    }
+
+    /**
+     * Cherche la dernière activité consultée et encore visible par
+     * l'utilisateur. Source principale : le bloc « Éléments récemment
+     * consultés » de Moodle (installé par défaut). À défaut : le dernier cours
+     * consulté.
+     *
+     * @return array|null Contexte du gabarit theme_obin/resume.
+     */
+    protected function obin_get_resume_target() {
+        global $DB, $USER;
+
+        if (class_exists('\block_recentlyaccesseditems\helper')) {
+            try {
+                $items = \block_recentlyaccesseditems\helper::get_recent_items(5);
+            } catch (\Throwable $e) {
+                $items = [];
+            }
+            foreach ($items as $item) {
+                try {
+                    $modinfo = get_fast_modinfo($item->courseid);
+                    $cm = $modinfo->get_cm($item->cmid);
+                } catch (\Throwable $e) {
+                    continue;
+                }
+                if (!$cm->uservisible || empty($cm->url)) {
+                    continue;
+                }
+                $course = $modinfo->get_course();
+                return [
+                    'name' => $cm->get_formatted_name(),
+                    'coursename' => format_string($course->fullname, true,
+                        ['context' => \context_course::instance($course->id)]),
+                    'url' => $cm->url->out(false),
+                    'iconurl' => $cm->get_icon_url()->out(false),
+                    'hasicon' => true,
+                ];
+            }
+        }
+
+        $records = $DB->get_records('user_lastaccess', ['userid' => $USER->id], 'timeaccess DESC',
+            'courseid, timeaccess', 0, 5);
+        foreach ($records as $record) {
+            if ($record->courseid == SITEID) {
+                continue;
+            }
+            $course = $DB->get_record('course', ['id' => $record->courseid]);
+            if (!$course || !can_access_course($course)) {
+                continue;
+            }
+            $context = \context_course::instance($course->id);
+            return [
+                'name' => format_string($course->fullname, true, ['context' => $context]),
+                'coursename' => '',
+                'url' => (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
+                'iconurl' => '',
+                'hasicon' => false,
+            ];
+        }
+        return null;
+    }
+
+    /**
+     * Bouton et panneau « Confort de lecture » de la barre de navigation :
+     * chaque utilisateur connecté règle sa taille de texte, l'espacement, la
+     * police Luciole, le contraste et les animations. Ses choix sont
+     * enregistrés dans ses préférences (theme_obin_comfort).
+     *
+     * @return string
+     */
+    public function obin_comfort_panel() {
+        if (!isloggedin() || isguestuser() || !theme_obin_setting_enabled('comfortpanel', true)) {
+            return '';
+        }
+        if (during_initial_install() || $this->page->pagelayout === 'maintenance') {
+            return '';
+        }
+
+        $tokens = theme_obin_get_user_comfort();
+        $size = '100';
+        if (in_array('size112', $tokens)) {
+            $size = '112';
+        } else if (in_array('size125', $tokens)) {
+            $size = '125';
+        }
+        $uniqid = 'obin-comfort-' . uniqid();
+        $context = [
+            'uniqid' => $uniqid,
+            'size100' => $size === '100',
+            'size112' => $size === '112',
+            'size125' => $size === '125',
+            'spacing' => in_array('spacing', $tokens),
+            'luciole' => in_array('luciole', $tokens),
+            'contrast' => in_array('contrast', $tokens),
+            'nomotion' => in_array('nomotion', $tokens),
+        ];
+        $this->page->requires->js_call_amd('theme_obin/comfort', 'init', [$uniqid]);
+        return $this->render_from_template('theme_obin/comfort', $context);
+    }
 }

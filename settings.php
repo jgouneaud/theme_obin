@@ -265,4 +265,23 @@ if ($ADMIN->fulltree) {
     $setting = new admin_setting_configcheckbox($name, $title, $description, '1');
     $setting->set_updatedcallback('theme_reset_all_caches');
     $settings->add($setting);
+
+    // Simplicité et confort (1.5.0) : bouton « Reprendre » et panneau
+    // « Confort de lecture » (réglages personnels de chaque utilisateur).
+    $name = 'theme_obin/simplicityheading';
+    $title = get_string('simplicityheading', 'theme_obin');
+    $description = get_string('simplicityheading_desc', 'theme_obin');
+    $settings->add(new admin_setting_heading($name, $title, $description));
+
+    $name = 'theme_obin/resumebutton';
+    $title = get_string('resumebutton', 'theme_obin');
+    $description = get_string('resumebutton_desc', 'theme_obin');
+    $setting = new admin_setting_configcheckbox($name, $title, $description, '1');
+    $settings->add($setting);
+
+    $name = 'theme_obin/comfortpanel';
+    $title = get_string('comfortpanel', 'theme_obin');
+    $description = get_string('comfortpanel_desc', 'theme_obin');
+    $setting = new admin_setting_configcheckbox($name, $title, $description, '1');
+    $settings->add($setting);
 }

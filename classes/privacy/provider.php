@@ -17,9 +17,10 @@
 /**
  * Theme OBIN - déclaration de confidentialité (RGPD).
  *
- * Un thème visuel ne stocke aucune donnée personnelle propre : on implémente
- * donc le "null_provider" standard de Moodle, ce qui est le cas d'usage
- * attendu et documenté pour ce type de plugin.
+ * Depuis la 1.5.0, le thème enregistre une seule donnée personnelle : la
+ * préférence theme_obin_comfort, qui contient les réglages « Confort de
+ * lecture » choisis par l'utilisateur (taille du texte, espacement, police,
+ * contraste, animations). Elle est déclarée et exportable ici.
  *
  * @package    theme_obin
  * @copyright  2026 Citoyenneté et Inclusion Numérique (OBIN) <contact@obin-asso.fr>
@@ -28,19 +29,37 @@
 
 namespace theme_obin\privacy;
 
-defined('MOODLE_INTERNAL') || die();
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\writer;
 
 /**
- * Privacy provider pour le thème OBIN : aucune donnée personnelle stockée.
+ * Privacy provider du thème OBIN : préférence « Confort de lecture ».
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements
+        \core_privacy\local\metadata\provider,
+        \core_privacy\local\request\user_preference_provider {
+
     /**
-     * Retourne la raison (chaîne de langue) pour laquelle ce plugin n'a
-     * pas besoin d'implémenter la collecte de données personnelles.
+     * Décrit les données enregistrées par le thème.
      *
-     * @return string
+     * @param collection $collection
+     * @return collection
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_user_preference('theme_obin_comfort', 'privacy:metadata:preference:comfort');
+        return $collection;
+    }
+
+    /**
+     * Exporte la préférence « Confort de lecture » de l'utilisateur.
+     *
+     * @param int $userid
+     */
+    public static function export_user_preferences(int $userid) {
+        $value = get_user_preferences('theme_obin_comfort', null, $userid);
+        if ($value !== null && $value !== '') {
+            writer::export_user_preference('theme_obin', 'theme_obin_comfort', $value,
+                get_string('privacy:metadata:preference:comfort', 'theme_obin'));
+        }
     }
 }

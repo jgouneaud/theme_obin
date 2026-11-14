@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_obin/resume
+
+    Bouton « Reprendre là où vous vous êtes arrêté » (tableau de bord,
+    Mes cours, accueil d'un utilisateur connecté).
+
+    Example context (json):
+    {
+        "name": "Challenge vidéo",
+        "coursename": "Transformation numérique et IA",
+        "url": "https://example.org/mod/quiz/view.php?id=12",
+        "iconurl": "https://example.org/theme/image.php/obin/quiz/1/monologo",
+        "hasicon": true
+    }
+}}
+<section class="obin-resume d-print-none" aria-label="{{#str}}resume_title, theme_obin{{/str}}">
+    {{#hasicon}}<img class="obin-resume-icon" src="{{iconurl}}" alt="" aria-hidden="true">{{/hasicon}}
+    <div class="obin-resume-text">
+        <p class="obin-resume-title">{{#str}}resume_title, theme_obin{{/str}}</p>
+        <p class="obin-resume-activity">{{name}}</p>
+        {{#coursename}}<p class="obin-resume-course">{{#str}}resume_course, theme_obin{{/str}} {{coursename}}</p>{{/coursename}}
+    </div>
+    <a class="btn btn-primary" href="{{url}}">{{#str}}resume_button, theme_obin{{/str}}<span class="sr-only visually-hidden"> : {{name}}</span></a>
+</section>

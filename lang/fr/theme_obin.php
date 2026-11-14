@@ -94,3 +94,24 @@ $string['a11yreducemotion'] = 'Désactiver les animations';
 $string['a11yreducemotion_desc'] = 'Arrête le dégradé animé de la barre de navigation et toutes les transitions, pour tous les utilisateurs.';
 $string['printstyles'] = 'Pages adaptées à l\'impression';
 $string['printstyles_desc'] = 'À l\'impression d\'une page, seul son contenu est conservé (sans menus, tiroirs ni boutons), en noir sur blanc, avec les sections repliées dépliées. N\'agit que sur l\'impression.';
+
+// Simplicité et confort de lecture (1.5.0).
+$string['simplicityheading'] = 'Simplicité et confort de lecture';
+$string['simplicityheading_desc'] = 'Fonctions qui rendent Moodle plus simple à utiliser pour les apprenants. Les polices sont désormais hébergées dans le thème : aucune requête n\'est envoyée à Google ni à un autre service externe.';
+$string['resumebutton'] = 'Bouton « Reprendre »';
+$string['resumebutton_desc'] = 'Affiche un encart « Reprendre là où vous vous êtes arrêté » sur le tableau de bord, la page Mes cours et l\'accueil, avec un lien direct vers la dernière activité consultée (ou vers le dernier cours si aucune activité n\'est trouvée). Utilise les données du bloc standard « Éléments récemment consultés ».';
+$string['resume_title'] = 'Reprendre là où vous vous êtes arrêté';
+$string['resume_course'] = 'Cours :';
+$string['resume_button'] = 'Reprendre';
+$string['comfortpanel'] = 'Panneau « Confort de lecture »';
+$string['comfortpanel_desc'] = 'Ajoute un bouton dans la barre de navigation : chaque utilisateur connecté choisit sa taille de texte, l\'espacement du texte, la police Luciole (conçue pour les personnes malvoyantes), un contraste renforcé et la réduction des animations. Les choix sont enregistrés dans les préférences de l\'utilisateur.';
+$string['comfort_title'] = 'Confort de lecture';
+$string['comfort_size'] = 'Taille du texte';
+$string['comfort_reading'] = 'Lecture';
+$string['comfort_spacing'] = 'Plus d\'espace entre les lignes et les mots';
+$string['comfort_luciole'] = 'Police Luciole (conçue pour les personnes malvoyantes)';
+$string['comfort_contrast'] = 'Contraste renforcé';
+$string['comfort_nomotion'] = 'Réduire les animations';
+$string['comfort_reset'] = 'Réinitialiser';
+$string['comfort_saved'] = 'Vos choix sont enregistrés.';
+$string['privacy:metadata:preference:comfort'] = 'Réglages de confort de lecture choisis par l\'utilisateur (taille du texte, espacement, police, contraste, animations).';

@@ -96,3 +96,24 @@ $string['a11yreducemotion'] = 'Disable animations';
 $string['a11yreducemotion_desc'] = 'Stops the animated navigation bar gradient and all transitions, for every user.';
 $string['printstyles'] = 'Print-friendly pages';
 $string['printstyles_desc'] = 'When a page is printed, only its content is kept (no menus, drawers or buttons), in black on white, with collapsed sections expanded. Only affects printing.';
+
+// Simplicity and reading comfort (1.5.0).
+$string['simplicityheading'] = 'Simplicity and reading comfort';
+$string['simplicityheading_desc'] = 'Features that make Moodle easier to use for learners. The fonts are now hosted in the theme itself: no request is sent to Google or any other external service.';
+$string['resumebutton'] = '"Resume" button';
+$string['resumebutton_desc'] = 'Shows a "Pick up where you left off" card on the dashboard, the My courses page and the home page, linking directly to the last activity the user opened (or to the last course, if no activity is found). Uses the core "Recently accessed items" data.';
+$string['resume_title'] = 'Pick up where you left off';
+$string['resume_course'] = 'Course:';
+$string['resume_button'] = 'Resume';
+$string['comfortpanel'] = '"Reading comfort" panel';
+$string['comfortpanel_desc'] = 'Adds a button to the navigation bar that lets each logged-in user choose their own text size, text spacing, the Luciole font (designed for low vision), reinforced contrast and reduced animations. Choices are saved in the user\'s preferences.';
+$string['comfort_title'] = 'Reading comfort';
+$string['comfort_size'] = 'Text size';
+$string['comfort_reading'] = 'Reading';
+$string['comfort_spacing'] = 'More space between lines and words';
+$string['comfort_luciole'] = 'Luciole font (designed for low vision)';
+$string['comfort_contrast'] = 'Reinforced contrast';
+$string['comfort_nomotion'] = 'Reduce animations';
+$string['comfort_reset'] = 'Reset';
+$string['comfort_saved'] = 'Your choices have been saved.';
+$string['privacy:metadata:preference:comfort'] = 'Reading comfort settings chosen by the user (text size, spacing, font, contrast, animations).';

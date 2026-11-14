@@ -9,7 +9,7 @@ Ce thème applique la charte graphique officielle de l'association (couleurs, ty
 ## Fonctionnalités
 
 - Palette officielle : bleu OBIN `#3D8FE8`, vert-teal `#64D6A8`, cyan accent `#4CBFD1`.
-- Typographie : Poppins pour les titres, Lato pour le corps de texte (chargées depuis Google Fonts).
+- Typographie : Poppins pour les titres, Lato pour le corps de texte. Depuis la 1.5.0, les polices sont hébergées dans le thème : aucune requête n'est envoyée à Google ni à un autre service externe (souveraineté numérique, RGPD).
 - Dégradé de marque bleu → teal appliqué à la barre de navigation et aux boutons principaux, conformément à la charte ("réservé aux éléments graphiques forts").
 - Indicateur de focus clavier renforcé (accessibilité), cohérent avec la mission d'inclusion numérique de l'association.
 - Couleurs primaire/secondaire personnalisables depuis *Administration du site > Apparence > OBIN*, avec les couleurs de la charte comme valeurs par défaut.
@@ -19,6 +19,8 @@ Ce thème applique la charte graphique officielle de l'association (couleurs, ty
 - Section "chiffres clés" affichée sous la bannière (nombre de cours, d'apprenants, d'activités, et un 4e chiffre choisi automatiquement selon ce que le site utilise réellement : badges délivrés, taux de réussite ou nombre de formateurs), activable/désactivable depuis les réglages.
 - Section *Accessibilité et lisibilité* (depuis la 1.4.0) : contour de focus renforcé, liens toujours soulignés, taille du texte (100 %, 112,5 % ou 125 %), espacement du texte augmenté, désactivation des animations. Tout est désactivé par défaut. Le thème respecte toujours la préférence « réduire les animations » de l'appareil.
 - Pages adaptées à l'impression (depuis la 1.4.0, activé par défaut) : seul le contenu est imprimé, sans menus ni boutons, en noir sur blanc, avec les sections repliées dépliées.
+- Bouton « Reprendre » (depuis la 1.5.0, activé par défaut) : sur le tableau de bord, la page Mes cours et l'accueil, un encart mène directement à la dernière activité consultée.
+- Panneau « Confort de lecture » (depuis la 1.5.0, activé par défaut) : chaque utilisateur connecté règle depuis la barre de navigation sa taille de texte, l'espacement, la police Luciole (conçue pour les personnes malvoyantes), un contraste renforcé et la réduction des animations. Ses choix sont enregistrés dans ses préférences.
 
 ## Installation
 

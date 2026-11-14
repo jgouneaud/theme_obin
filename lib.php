@@ -73,8 +73,10 @@ function theme_obin_get_pre_scss($theme) {
     $scss .= '$gray-700: #374151;' . "\n";
     $scss .= '$gray-600: #9CA3AF;' . "\n";
 
-    // Brand typography: Poppins for headings, Lato for body text. Loaded from Google Fonts
-    // (see extra SCSS callback; the @import must come before any font-family use).
+    // Brand typography: Poppins for headings, Lato for body text. Since 1.5.0 the
+    // fonts are hosted in the theme itself (fonts/ folder, see
+    // theme_obin_get_fonts_scss()): no request is sent to Google or any other
+    // external service.
     $scss .= '$font-family-sans-serif: "Lato", -apple-system, BlinkMacSystemFont,'
         . ' "Segoe UI", Roboto, Arial, sans-serif;' . "\n";
     $scss .= '$headings-font-family: "Poppins", "Lato", sans-serif;' . "\n";
@@ -1110,6 +1112,9 @@ body.pagelayout-login .login-container::before {
 .obin-donate-btn:hover, .obin-donate-btn:focus { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.45); color: #fff; }
 ';
 
+    $content .= theme_obin_get_fonts_scss();
+    $content .= theme_obin_get_comfort_scss();
+    $content .= theme_obin_get_darkmode_fixes_scss();
     $content .= theme_obin_get_accessibility_scss($theme);
     $content .= theme_obin_get_menu_icons_scss($theme);
 
@@ -1902,4 +1907,331 @@ CSS;
     }
 
     return $scss;
+}
+
+
+/**
+ * Polices hébergées dans le thème (1.5.0) : Lato (texte), Poppins (titres)
+ * et Luciole (option « Confort de lecture »). Aucun appel à Google Fonts ni
+ * à un autre service externe : souveraineté numérique et conformité RGPD.
+ *
+ * Les adresses [[font:theme_obin|fichier]] sont résolues par Moodle
+ * (theme/font.php), qui sert les fichiers du dossier fonts/ du thème.
+ * Le CSS est écrit en nowdoc : aucune apostrophe à échapper.
+ *
+ * @return string
+ */
+function theme_obin_get_fonts_scss() {
+    $latin = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,'
+        . 'U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+    $latinext = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,'
+        . 'U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
+
+    $faces = [
+        ['Lato', 400, 'lato-latin-400-normal.woff2', $latin],
+        ['Lato', 400, 'lato-latin-ext-400-normal.woff2', $latinext],
+        ['Lato', 700, 'lato-latin-700-normal.woff2', $latin],
+        ['Lato', 700, 'lato-latin-ext-700-normal.woff2', $latinext],
+        ['Poppins', 600, 'poppins-latin-600-normal.woff2', $latin],
+        ['Poppins', 600, 'poppins-latin-ext-600-normal.woff2', $latinext],
+        ['Poppins', 700, 'poppins-latin-700-normal.woff2', $latin],
+        ['Poppins', 700, 'poppins-latin-ext-700-normal.woff2', $latinext],
+        ['Luciole', 400, 'luciole-regular.woff2', ''],
+        ['Luciole', 700, 'luciole-bold.woff2', ''],
+    ];
+
+    $scss = "\n/* Polices hébergées dans le thème (aucun appel externe). */\n";
+    foreach ($faces as $face) {
+        [$family, $weight, $file, $range] = $face;
+        $scss .= "@font-face {\n"
+            . '    font-family: "' . $family . "\";\n"
+            . '    src: url("[[font:theme_obin|' . $file . ']]") format("woff2");' . "\n"
+            . "    font-weight: " . $weight . ";\n"
+            . "    font-style: normal;\n"
+            . "    font-display: swap;\n"
+            . ($range !== '' ? "    unicode-range: " . $range . ";\n" : '')
+            . "}\n";
+    }
+    return $scss . "\n";
+}
+
+/**
+ * Indique si un réglage case à cocher du thème est activé, en tenant compte
+ * de sa valeur par défaut tant que l'administrateur ne l'a pas enregistré.
+ *
+ * @param string $name Nom du réglage (sans le préfixe theme_obin/).
+ * @param bool $default Valeur par défaut.
+ * @return bool
+ */
+function theme_obin_setting_enabled($name, $default) {
+    $value = get_config('theme_obin', $name);
+    if ($value === false || $value === null) {
+        return $default;
+    }
+    return !empty($value);
+}
+
+/**
+ * Liste des réglages possibles du panneau « Confort de lecture ».
+ *
+ * @return string[]
+ */
+function theme_obin_get_comfort_tokens() {
+    return ['size112', 'size125', 'spacing', 'luciole', 'contrast', 'nomotion'];
+}
+
+/**
+ * Réglages « Confort de lecture » de l'utilisateur connecté, filtrés.
+ *
+ * La préférence est une suite de mots séparés par des tirets, par exemple
+ * "size125-spacing-luciole". Tout mot inconnu est ignoré.
+ *
+ * @return string[]
+ */
+function theme_obin_get_user_comfort() {
+    if (!isloggedin() || isguestuser()) {
+        return [];
+    }
+    if (!theme_obin_setting_enabled('comfortpanel', true)) {
+        return [];
+    }
+    $raw = (string)get_user_preferences('theme_obin_comfort', '');
+    $tokens = array_intersect(explode('-', $raw), theme_obin_get_comfort_tokens());
+    return array_values(array_unique($tokens));
+}
+
+/**
+ * Déclare la préférence utilisateur du panneau « Confort de lecture », pour
+ * que le JavaScript puisse l'enregistrer (core_user_update_user_preferences).
+ * Seul l'utilisateur lui-même peut la modifier.
+ *
+ * @return array
+ */
+function theme_obin_user_preferences() {
+    return [
+        'theme_obin_comfort' => [
+            'type' => PARAM_ALPHANUMEXT,
+            'null' => NULL_NOT_ALLOWED,
+            'default' => '',
+            'permissioncallback' => [core_user::class, 'is_current_user'],
+        ],
+    ];
+}
+
+/**
+ * CSS du bouton « Reprendre » et du panneau « Confort de lecture » (1.5.0).
+ *
+ * Les réglages de chaque utilisateur sont appliqués par des classes sur
+ * <body> (obin-c-size125, obin-c-luciole...), ajoutées côté serveur par
+ * core_renderer::body_attributes() et mises à jour en direct par le
+ * JavaScript (amd/src/comfort.js).
+ *
+ * @return string
+ */
+function theme_obin_get_comfort_scss() {
+    return <<<'CSS'
+
+/* ---------- Bouton « Reprendre » ---------- */
+.obin-resume {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 5px solid var(--bs-primary, #3D8FE8);
+    border-radius: 0.75rem;
+    background-color: var(--bs-tertiary-bg, #F3F4F6);
+}
+.obin-resume-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+}
+.obin-resume-text {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+.obin-resume-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bs-secondary-color, #374151);
+}
+.obin-resume-activity {
+    margin: 0.15rem 0 0;
+    font-family: "Poppins", "Lato", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.obin-resume-course {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--bs-secondary-color, #374151);
+}
+.obin-resume .btn {
+    padding: 0.6rem 1.4rem;
+    font-weight: 700;
+}
+
+/* ---------- Bouton et panneau « Confort de lecture » ---------- */
+.obin-comfort {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.obin-comfort-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+}
+.obin-comfort-toggle:hover,
+.obin-comfort-toggle[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+.obin-comfort-toggle svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+.obin-comfort-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 1060;
+    width: 19rem;
+    max-width: calc(100vw - 1.5rem);
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--bs-body-bg, #ffffff);
+    color: var(--bs-body-color, #111827);
+    box-shadow: 0 10px 30px rgba(17, 24, 39, 0.25);
+    text-align: left;
+}
+.obin-comfort-panel[hidden] {
+    display: none;
+}
+.obin-comfort-panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+}
+.obin-comfort-panel fieldset {
+    margin: 0 0 0.75rem;
+}
+.obin-comfort-panel legend {
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+.obin-comfort-panel .form-check {
+    margin-bottom: 0.35rem;
+}
+.obin-comfort-status {
+    min-height: 1.2em;
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color, #374151);
+}
+
+/* ---------- Réglages personnels « Confort de lecture » ---------- */
+html:has(> body.obin-c-size112) {
+    font-size: 112.5%;
+}
+html:has(> body.obin-c-size125) {
+    font-size: 125%;
+}
+body.obin-c-spacing #region-main {
+    line-height: 1.75;
+    letter-spacing: 0.012em;
+    word-spacing: 0.06em;
+}
+body.obin-c-spacing #region-main p,
+body.obin-c-spacing #region-main li {
+    margin-bottom: 1em;
+}
+body.obin-c-luciole,
+body.obin-c-luciole :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, p, li, a, span, div, td, th,
+    label, legend, input, textarea, select, button, .btn):not([class*="fa-"]):not(.icon) {
+    font-family: "Luciole", "Lato", sans-serif !important;
+}
+body.obin-c-contrast {
+    color: #000000;
+}
+body.obin-c-contrast :is(.text-muted, .text-secondary, .dimmed_text, .small, small) {
+    color: #1f2937 !important;
+}
+body.obin-c-contrast #region-main a:not(.btn):not(.nav-link):not(.dropdown-item) {
+    color: #00358a !important;
+    text-decoration: underline !important;
+}
+body.obin-c-contrast :is(.card, .course-section, .activity-item, .form-control, .form-select, .custom-select) {
+    border-color: #4b5563 !important;
+}
+[data-bs-theme="dark"] body.obin-c-contrast {
+    color: #ffffff;
+}
+[data-bs-theme="dark"] body.obin-c-contrast :is(.text-muted, .text-secondary, .dimmed_text, .small, small) {
+    color: #e5e7eb !important;
+}
+[data-bs-theme="dark"] body.obin-c-contrast #region-main a:not(.btn):not(.nav-link):not(.dropdown-item) {
+    color: #a8cfff !important;
+}
+body.obin-c-nomotion .navbar.fixed-top {
+    animation: none !important;
+}
+body.obin-c-nomotion *,
+body.obin-c-nomotion *::before,
+body.obin-c-nomotion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+@media print {
+    .obin-resume,
+    .obin-comfort {
+        display: none !important;
+    }
+}
+
+CSS;
+}
+
+
+/**
+ * Mode sombre : corrections complémentaires (1.5.0).
+ *
+ * Certains blocs de Moodle ont une couleur de fond claire écrite en dur dans
+ * le CSS de Moodle lui-même, qui ne suit pas le mode sombre. Leur texte, lui,
+ * passe en clair : il devient illisible. On leur redonne ici le fond et la
+ * couleur de texte du mode sombre.
+ *
+ * - .criteria-description : bloc « Critères » de la page d'un badge
+ *   (fond #f9f9f9 en dur).
+ *
+ * @return string
+ */
+function theme_obin_get_darkmode_fixes_scss() {
+    return <<<'CSS'
+
+/* Mode sombre : blocs de Moodle à fond clair écrit en dur. */
+[data-bs-theme="dark"] .criteria-description {
+    background-color: var(--bs-tertiary-bg, #2b3035) !important;
+    color: var(--bs-body-color, #dee2e6) !important;
+}
+[data-bs-theme="dark"] .criteria-description li,
+[data-bs-theme="dark"] .criteria-description p {
+    color: var(--bs-body-color, #dee2e6) !important;
+}
+
+CSS;
 }

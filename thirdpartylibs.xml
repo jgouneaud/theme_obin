@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>fonts/lato-latin-400-normal.woff2</location>
+    <name>Lato (font)</name>
+    <description>Body text font of the OBIN visual identity, hosted locally (no external request).</description>
+    <version>2.015 (Fontsource 5.3.0)</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <repository>https://github.com/fontsource/font-files</repository>
+    <copyrights>
+      <copyright>Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>fonts/poppins-latin-600-normal.woff2</location>
+    <name>Poppins (font)</name>
+    <description>Headings font of the OBIN visual identity, hosted locally (no external request).</description>
+    <version>4.003 (Fontsource 5.3.0)</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <repository>https://github.com/fontsource/font-files</repository>
+    <copyrights>
+      <copyright>Copyright 2020 The Poppins Project Authors</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>fonts/luciole-regular.woff2</location>
+    <name>Luciole (font)</name>
+    <description>Font designed for visually impaired readers, offered in the "Reading comfort" panel. Converted to WOFF2 without modification of the glyphs.</description>
+    <version>1.0</version>
+    <license>CC BY 4.0</license>
+    <licenseversion>4.0</licenseversion>
+    <repository>https://www.luciole-vision.com/</repository>
+    <copyrights>
+      <copyright>Luciole (c) Laurent Bourcellier and Jonathan Perez</copyright>
+    </copyrights>
+  </library>
+</libraries>
